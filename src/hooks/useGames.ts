@@ -26,6 +26,7 @@ const useGames = () => {
                             signal
                         }),
         staleTime: ms("24h"),
+        keepPreviousData: true,
         getNextPageParam: (lastPage, allPages) => {
             return lastPage.next ? allPages.length + 1 : undefined;
         }

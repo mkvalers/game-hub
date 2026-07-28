@@ -1,6 +1,6 @@
 import { Box, Flex, Text, Spinner } from "@chakra-ui/react";
 import { useEffect, useRef, Fragment, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import useChatStore from "@/stores/useChatStore";
 import useGameQueryStore from "@/stores/useGameQueryStore";
@@ -13,7 +13,9 @@ const ChatMessageList = () => {
   const bottomRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const setSearchInput = useGameQueryStore((s) => s.setSearchInput);
+  const toggleDrawer = useChatStore((s) => s.toggleDrawer);
   const queryClient = useQueryClient();
 
   const gameNames = (() => {
@@ -125,11 +127,12 @@ const ChatMessageList = () => {
             textUnderlineOffset="2px"
             color="blue.solid"
             fontWeight="medium"
-            onClick={(e) => {
-              e.stopPropagation();
-              setSearchInput(display);
-              navigate("/");
-            }}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleDrawer();
+                setSearchInput(display);
+                if (location.pathname !== "/") navigate("/");
+              }}
           >
             {display}
           </Box>,
@@ -143,7 +146,7 @@ const ChatMessageList = () => {
       }
       return parts;
     },
-    [gameNames, setSearchInput, navigate],
+    [gameNames, setSearchInput, navigate, location, toggleDrawer],
   );
 
   useEffect(() => {
