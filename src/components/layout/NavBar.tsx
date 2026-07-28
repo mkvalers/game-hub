@@ -2,6 +2,7 @@ import { Box, HStack, Image } from "@chakra-ui/react";
 import logo from "@/assets/logo.webp";
 import { ColorModeButton } from "@/components/ui/color-mode";
 import SearchInput from "@/components/shared/SearchInput";
+import ChatTrigger from "@/components/chat/ChatTrigger";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const NavBar = () => {
@@ -19,6 +20,7 @@ const NavBar = () => {
       <Box flex="1" minWidth={0}>
         <SearchInput />
       </Box>
+      <ChatTrigger />
       <ColorModeButton flexShrink={0} />
     </HStack>
   );

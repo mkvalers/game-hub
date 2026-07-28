@@ -1,5 +1,5 @@
 import { Input, InputGroup } from "@chakra-ui/react";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { BsSearch } from "react-icons/bs";
 import debounce from "lodash/debounce";
 import useGameQueryStore from "@/stores/useGameQueryStore";
@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 
 const SearchInput = () => {
   const searchInput = useGameQueryStore((s) => s.setSearchInput);
+  const searchValue = useGameQueryStore((s) => s.gameQuery.searchInput);
   const setSelectedGenre = useGameQueryStore((s) => s.setGenre);
   const setSelectedPlatform = useGameQueryStore((s) => s.setPlatform);
   const setSortOrder = useGameQueryStore((s) => s.setSortOrder);
@@ -23,6 +24,12 @@ const SearchInput = () => {
       }, 500),
     [searchInput, navigate],
   );
+
+  useEffect(() => {
+    if (ref.current && searchValue && ref.current.value !== searchValue) {
+      ref.current.value = searchValue;
+    }
+  }, [searchValue]);
 
   return (
     <form
