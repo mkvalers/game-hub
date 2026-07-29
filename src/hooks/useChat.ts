@@ -6,7 +6,6 @@ import {
   addMessage as dbAddMessage,
   getMessages as dbGetMessages,
   getAllConversations as dbGetAllConversations,
-  deleteConversation as dbDeleteConversation,
   updateConversationTitle,
 } from "@/services/chat-db";
 import { extractChatContext } from "@/services/rag";
@@ -38,37 +37,6 @@ const useChat = () => {
       }
     });
   }, [store]);
-
-  const switchConversation = useCallback(
-    async (id: string) => {
-      store.setActiveConversation(id);
-      const messages = await dbGetMessages(id);
-      store.setMessages(messages);
-    },
-    [store],
-  );
-
-  const newConversation = useCallback(async () => {
-    const id = generateId();
-    const title = "New Chat";
-    await dbCreateConversation(id, title);
-    store.addConversation({
-      id,
-      title,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    });
-    store.setActiveConversation(id);
-    store.setMessages([]);
-  }, [store]);
-
-  const deleteConversation = useCallback(
-    async (id: string) => {
-      await dbDeleteConversation(id);
-      store.removeConversation(id);
-    },
-    [store],
-  );
 
   const send = useCallback(
     async (text: string) => {
@@ -185,19 +153,7 @@ const useChat = () => {
     [store, queryClient],
   );
 
-  return {
-    hydrate: () => {},
-    send,
-    switchConversation,
-    newConversation,
-    deleteConversation,
-    messages: store.messages,
-    conversations: store.conversations,
-    activeConversationId: store.activeConversationId,
-    isLoading: store.isLoading,
-    isDrawerOpen: store.isDrawerOpen,
-    toggleDrawer: store.toggleDrawer,
-  };
+  return { send };
 };
 
 export default useChat;

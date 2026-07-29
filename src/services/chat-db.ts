@@ -1,7 +1,7 @@
 import Dexie, { type Table } from "dexie";
 import type { ChatConversation, ChatMessage } from "@/entities/Chat";
 
-export class ChatDB extends Dexie {
+class ChatDB extends Dexie {
   conversations!: Table<ChatConversation, string>;
   messages!: Table<ChatMessage, string>;
 
@@ -14,7 +14,7 @@ export class ChatDB extends Dexie {
   }
 }
 
-export const chatDB = new ChatDB();
+const chatDB = new ChatDB();
 
 export async function createConversation(id: string, title: string): Promise<void> {
   await chatDB.conversations.put({

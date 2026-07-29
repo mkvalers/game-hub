@@ -1,6 +1,6 @@
 import { Box, IconButton, Input, InputGroup } from "@chakra-ui/react";
 import { IoSend } from "react-icons/io5";
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import { useColorModeValue } from "@/components/ui/color-mode";
 
 interface Props {
@@ -28,10 +28,6 @@ const ChatInput = ({ onSend, isLoading }: Props) => {
       handleSend();
     }
   };
-
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
 
   return (
     <Box

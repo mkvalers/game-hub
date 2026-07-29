@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
+import type { ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import tsconfigPaths from "vite-tsconfig-paths";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -6,7 +7,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 function apiPlugin(apiKey: string, baseURL: string) {
   return {
     name: "api-proxy",
-    configureServer(server: any) {
+    configureServer(server: ViteDevServer) {
       server.middlewares.use(
         "/api/chat",
         async (req: IncomingMessage, res: ServerResponse) => {
@@ -39,10 +40,7 @@ function apiPlugin(apiKey: string, baseURL: string) {
                 "./src/constants/systemPrompt"
               );
 
-              const openai = new OpenAI({
-                apiKey,
-                baseURL,
-              });
+              const openai = new OpenAI({ apiKey, baseURL });
 
               const systemContent = ragContext
                 ? `${SYSTEM_PROMPT}\n\nReference data from the Game Hub:\n${ragContext}`
@@ -79,8 +77,7 @@ function apiPlugin(apiKey: string, baseURL: string) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const apiKey = env.DEEPSEEK_API_KEY || "";
-  const baseURL =
-    env.DEEPSEEK_BASE_URL || "https://api.deepseek.com/v1";
+  const baseURL = env.DEEPSEEK_BASE_URL || "https://api.deepseek.com/v1";
 
   return {
     plugins: [react(), tsconfigPaths(), apiPlugin(apiKey, baseURL)],

@@ -11,7 +11,6 @@ const ChatMessageList = () => {
   const messages = useChatStore((s) => s.messages);
   const isLoading = useChatStore((s) => s.isLoading);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const setSearchInput = useGameQueryStore((s) => s.setSearchInput);
@@ -156,7 +155,6 @@ const ChatMessageList = () => {
   if (messages.length === 0 && !isLoading) {
     return (
       <Flex
-        ref={containerRef}
         flex="1"
         direction="column"
         justify="center"
@@ -172,7 +170,7 @@ const ChatMessageList = () => {
   }
 
   return (
-    <Box ref={containerRef} flex="1" overflowY="auto" px={3} py={3}>
+    <Box flex="1" overflowY="auto" px={3} py={3}>
       {messages.map((msg, i) => {
         const isUser = msg.role === "user";
         const showAvatar =
