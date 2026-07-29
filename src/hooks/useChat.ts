@@ -11,7 +11,6 @@ import {
 } from "@/services/chat-db";
 import { extractChatContext } from "@/services/rag";
 import type { ChatMessage } from "@/entities/Chat";
-import { toaster } from "@/components/ui/toaster";
 
 const MAX_RECENT_MESSAGES = 15;
 const SUMMARIZE_THRESHOLD = 20;
@@ -165,18 +164,12 @@ const useChat = () => {
       } catch (error) {
         const errMsg =
           error instanceof Error ? error.message : "Something went wrong";
-        toaster.create({
-          title: "Chat Error",
-          description: errMsg,
-          type: "error",
-          duration: 5000,
-        });
 
         const errorMessage: ChatMessage = {
           id: generateId(),
           conversationId,
           role: "assistant",
-          content: "Sorry, I encountered an error. Please try again.",
+          content: `Error: ${errMsg}`,
           timestamp: Date.now(),
         };
 
