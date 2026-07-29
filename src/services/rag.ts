@@ -15,6 +15,7 @@ async function getPopularGames(): Promise<Game[]> {
   try {
     const data = await gameService.getAll({
       params: { ordering: "-rating", page_size: 20 },
+      timeout: 5000,
     });
     fetchedGamesCache = data.results;
     return data.results;

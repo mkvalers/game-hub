@@ -1,5 +1,3 @@
-import OpenAI from "openai";
-
 const SYSTEM_PROMPT = `You are a helpful game discovery assistant for the Game Hub app. Your scope is exclusively video games and game-related topics.
 
 Rules:
@@ -10,68 +8,92 @@ Rules:
 - Do not invent game ratings, release dates, or prices. If you're not confident, say so.
 - When mentioning a video game title, always wrap it in double square brackets like this: [[Game Name]]. Only game titles should be in brackets.`;
 
+interface ChatMessage {
+  role: "user" | "assistant" | "system";
+  content: string;
+}
+
 interface ChatRequestBody {
-  messages: { role: "user" | "assistant" | "system"; content: string }[];
+  messages: ChatMessage[];
   ragContext?: string;
 }
 
-export default async function handler(request: Request): Promise<Response> {
-  if (request.method === "GET") {
-    const hasKey = !!process.env.DEEPSEEK_API_KEY;
-    return new Response(JSON.stringify({ ok: true, keyConfigured: hasKey }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+interface ChatErrorResponse {
+  error: string;
+}
 
-  if (request.method !== "POST") {
-    return new Response("Method not allowed", { status: 405 });
+interface ChatSuccessResponse {
+  content: string;
+}
+
+type ChatResponse = ChatSuccessResponse | ChatErrorResponse;
+
+interface VercelResponse {
+  status(code: number): { json(data: ChatResponse): void };
+}
+
+interface VercelRequest {
+  method: string;
+  body: ChatRequestBody;
+}
+
+export default async function handler(
+  req: VercelRequest,
+  res: VercelResponse,
+) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) {
-    return new Response(
-      JSON.stringify({ error: "DEEPSEEK_API_KEY is not configured on the server" }),
-      { status: 500, headers: { "Content-Type": "application/json" } },
-    );
+    return res.status(500).json({ error: "DEEPSEEK_API_KEY not configured" });
   }
 
   try {
-    const body: ChatRequestBody = await request.json();
-    const { messages, ragContext } = body;
-
-    const openai = new OpenAI({
-      apiKey,
-      baseURL: process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com/v1",
-    });
+    const { messages, ragContext } = req.body;
 
     const systemContent = ragContext
       ? `${SYSTEM_PROMPT}\n\nReference data from the Game Hub:\n${ragContext}`
       : SYSTEM_PROMPT;
 
-    const response = await openai.chat.completions.create({
-      model: "deepseek-chat",
-      messages: [
-        { role: "system", content: systemContent },
-        ...messages,
-      ],
-      temperature: 0.7,
-      max_tokens: 1024,
-    });
+    const response = await fetch(
+      (process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com/v1") +
+        "/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: "deepseek-chat",
+          messages: [
+            { role: "system" as const, content: systemContent },
+            ...messages,
+          ],
+          temperature: 0.7,
+          max_tokens: 1024,
+        }),
+      },
+    );
 
-    const content = response.choices[0]?.message?.content || "";
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(
+        `DeepSeek API error (${response.status}): ${errText.slice(0, 200)}`,
+      );
+    }
 
-    return new Response(JSON.stringify({ content }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    const data: { choices?: { message?: { content?: string } }[] } =
+      await response.json();
+    const content = data.choices?.[0]?.message?.content || "";
+
+    return res.status(200).json({ content });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Unknown error";
-    console.error("[api/chat] Error:", message);
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    console.error("[api/chat]", message);
+    return res.status(500).json({ error: message });
   }
 }

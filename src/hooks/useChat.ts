@@ -107,7 +107,10 @@ const useChat = () => {
       store.setLoading(true);
 
       try {
-        const ragContext = await extractChatContext(queryClient);
+        const ragContext = await Promise.race([
+          extractChatContext(queryClient),
+          new Promise<string>((resolve) => setTimeout(() => resolve(""), 8000)),
+        ]);
 
         const allMessages = [...store.messages, userMessage];
 
