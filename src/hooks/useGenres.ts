@@ -10,7 +10,6 @@ const useGenres = () => {
         queryKey: ["genres"],
         queryFn: genreService.getAll,
         staleTime: ms("24h"),
-        keepPreviousData: true,
     });
 }
 

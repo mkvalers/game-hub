@@ -1,5 +1,4 @@
 import { Badge } from "@chakra-ui/react";
-import React from "react";
 import { Tooltip } from "@/components/ui/tooltip";
 
 interface Props {

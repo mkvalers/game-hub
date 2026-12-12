@@ -15,7 +15,7 @@ const useGames = () => {
 
     return useInfiniteQuery<FetchResponse<Game>, Error>({
         queryKey: ['games', {platform, genre, sortOrder, search}].filter(Boolean),
-        queryFn: ({pageParam = 1, signal}) => gameService.getAll({
+        queryFn: ({pageParam = 1, signal,}) => gameService.getAll({
                             params: {
                                 genres: genre,
                                 platforms: platform,
@@ -26,7 +26,7 @@ const useGames = () => {
                             signal
                         }),
         staleTime: ms("24h"),
-        keepPreviousData: true,
+        // keepPreviousData: true,
         getNextPageParam: (lastPage, allPages) => {
             return lastPage.next ? allPages.length + 1 : undefined;
         }
