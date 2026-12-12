@@ -1,4 +1,4 @@
-import { Box, IconButton, Text, Flex, useBreakpointValue } from "@chakra-ui/react";
+import { Box, IconButton, Text, Flex } from "@chakra-ui/react";
 import { useEffect, useCallback } from "react";
 import { IoClose } from "react-icons/io5";
 import { useColorModeValue } from "@/shared/components/ui/color-mode";
@@ -13,12 +13,6 @@ const ChatDrawer = () => {
   const toggleDrawer = useChatStore((s) => s.toggleDrawer);
   const isLoading = useChatStore((s) => s.isLoading);
   const { send } = useChat();
-  const isMobile = useBreakpointValue({ base: true, md: false });
-
-  const closeTransform = isMobile
-    ? "translateY(100%)"
-    : "translateX(calc(100% + 16px))";
-
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape") toggleDrawer();
@@ -61,7 +55,11 @@ const ChatDrawer = () => {
         bg={panelBg}
         backdropFilter="blur(8px)"
         zIndex="modal"
-        transform={isDrawerOpen ? "translate(0, 0)" : closeTransform}
+        transform={
+          isDrawerOpen
+            ? "translate(0, 0)"
+            : { base: "translateY(100%)", md: "translateX(calc(100% + 16px))" }
+        }
         transition="transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
         display="flex"
         flexDirection="column"
