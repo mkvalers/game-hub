@@ -33,5 +33,11 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Generated Chakra UI snippets (`npx @chakra-ui/cli snippet add`) export hooks
+    // and constants next to components by design; keep them as generated.
+    files: ["src/shared/components/ui/**"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
   { ignores: ["dist/"] }
 );
