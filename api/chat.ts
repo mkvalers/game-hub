@@ -1,3 +1,11 @@
+// The only implementation of POST /api/chat. Vercel serves it in production,
+// and vite.config.ts calls it during `npm run dev`.
+// The system prompt lives here (server-only) so clients cannot change the assistant's rules.
+import type {
+  ChatRequest,
+  ChatResponse,
+} from "../src/features/chat/chat-contract";
+
 const SYSTEM_PROMPT = `You are a helpful game discovery assistant for the Game Hub app. Your scope is exclusively video games and game-related topics.
 
 Rules:
@@ -8,38 +16,18 @@ Rules:
 - Do not invent game ratings, release dates, or prices. If you're not confident, say so.
 - When mentioning a video game title, always wrap it in double square brackets like this: [[Game Name]]. Only game titles should be in brackets.`;
 
-interface ChatMessage {
-  role: "user" | "assistant" | "system";
-  content: string;
+export interface ChatHandlerRequest {
+  method?: string;
+  body: ChatRequest;
 }
 
-interface ChatRequestBody {
-  messages: ChatMessage[];
-  ragContext?: string;
-}
-
-interface ChatErrorResponse {
-  error: string;
-}
-
-interface ChatSuccessResponse {
-  content: string;
-}
-
-type ChatResponse = ChatSuccessResponse | ChatErrorResponse;
-
-interface VercelResponse {
+export interface ChatHandlerResponse {
   status(code: number): { json(data: ChatResponse): void };
 }
 
-interface VercelRequest {
-  method: string;
-  body: ChatRequestBody;
-}
-
 export default async function handler(
-  req: VercelRequest,
-  res: VercelResponse,
+  req: ChatHandlerRequest,
+  res: ChatHandlerResponse,
 ) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -51,10 +39,10 @@ export default async function handler(
   }
 
   try {
-    const { messages, ragContext } = req.body;
+    const { messages, chatContext } = req.body;
 
-    const systemContent = ragContext
-      ? `${SYSTEM_PROMPT}\n\nReference data from the Game Hub:\n${ragContext}`
+    const systemContent = chatContext
+      ? `${SYSTEM_PROMPT}\n\nReference data from the Game Hub:\n${chatContext}`
       : SYSTEM_PROMPT;
 
     const response = await fetch(
@@ -68,10 +56,7 @@ export default async function handler(
         },
         body: JSON.stringify({
           model: "deepseek-chat",
-          messages: [
-            { role: "system" as const, content: systemContent },
-            ...messages,
-          ],
+          messages: [{ role: "system", content: systemContent }, ...messages],
           temperature: 0.7,
           max_tokens: 1024,
         }),
@@ -91,8 +76,7 @@ export default async function handler(
 
     return res.status(200).json({ content });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Unknown error";
+    const message = error instanceof Error ? error.message : "Unknown error";
     console.error("[api/chat]", message);
     return res.status(500).json({ error: message });
   }

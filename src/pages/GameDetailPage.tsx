@@ -1,8 +1,8 @@
-import GameAttributes from "@/components/game/GameAttributes";
-import GameScreenshots from "@/components/game/GameScreenshots";
-import GameTrailer from "@/components/game/GameTrailer";
-import TruncatedText from "@/components/shared/TruncatedText";
-import useGame from "@/hooks/useGame";
+import GameAttributes from "@/features/games/components/GameAttributes";
+import GameScreenshots from "@/features/games/components/GameScreenshots";
+import GameTrailer from "@/features/games/components/GameTrailer";
+import TruncatedText from "@/shared/components/TruncatedText";
+import useGame from "@/features/games/hooks/useGame";
 import { Flex, GridItem, Heading, SimpleGrid, Spinner } from "@chakra-ui/react";
 import { useParams } from "react-router-dom";
 

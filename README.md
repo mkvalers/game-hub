@@ -19,7 +19,7 @@ A game discovery web app powered by RAWG API with an AI chat assistant.
 
 - Search games by title
 - Filter by genre and platform
-- Sort by relevance, date, name, popularity, or rating
+- Sort by relevance, date, name, critic score, or user rating
 - Infinite scroll with skeleton loading
 - Light/dark mode
 - Responsive design
@@ -40,6 +40,7 @@ A game discovery web app powered by RAWG API with an AI chat assistant.
 | DeepSeek API | AI chat |
 | Dexie | IndexedDB (conversations) |
 | React Router v6 | Routing |
+| Vitest | Unit tests |
 
 ## Getting Started
 
@@ -72,7 +73,22 @@ For production on Vercel, add `DEEPSEEK_API_KEY` to the project's environment va
 | `npm run dev` | Start dev server |
 | `npm run build` | Type-check and build |
 | `npm run preview` | Preview production build |
-| `npm run lint` | Lint with ESLint |
+| `npm run lint` | Lint `src/` and `api/` with ESLint |
+| `npm test` | Run unit tests with Vitest |
+
+## Project Structure
+
+```
+api/chat.ts          /api/chat handler (Vercel in production, Vite middleware in dev)
+src/
+  features/
+    games/           catalog browsing: components, hooks, entities, filter store
+    chat/            AI assistant: components, hooks, store, Dexie repository, API contract
+  shared/            HTTP service, generic hooks and components, Chakra UI snippets
+  layout/            app shell (NavBar, Aside)
+  pages/             routed pages and the root Layout
+GLOSSARY.md          domain terms used across the code
+```
 
 ## License
 

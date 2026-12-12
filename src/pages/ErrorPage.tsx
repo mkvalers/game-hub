@@ -1,4 +1,4 @@
-import NavBar from "@/components/layout/NavBar";
+import NavBar from "@/layout/NavBar";
 import { Text } from "@chakra-ui/react";
 import { isRouteErrorResponse, useRouteError } from "react-router-dom";
 

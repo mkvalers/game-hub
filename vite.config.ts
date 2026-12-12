@@ -1,86 +1,53 @@
 import { defineConfig, loadEnv } from "vite";
-import type { ViteDevServer } from "vite";
+import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tsconfigPaths from "vite-tsconfig-paths";
-import type { IncomingMessage, ServerResponse } from "node:http";
+import chatHandler from "./api/chat";
+import type { ChatRequest } from "./src/features/chat/chat-contract";
 
-function apiPlugin(apiKey: string, baseURL: string) {
+// Serves POST /api/chat during `npm run dev` by calling the same handler Vercel
+// deploys, so dev and production behave identically.
+function apiPlugin(): Plugin {
   return {
-    name: "api-proxy",
-    configureServer(server: ViteDevServer) {
-      server.middlewares.use(
-        "/api/chat",
-        async (req: IncomingMessage, res: ServerResponse) => {
-          if (req.method !== "POST") {
-            res.statusCode = 405;
-            res.end("Method not allowed");
-            return;
-          }
-
-          if (!apiKey) {
-            res.statusCode = 500;
+    name: "api-chat",
+    configureServer(server) {
+      server.middlewares.use("/api/chat", (req, res) => {
+        let raw = "";
+        req.on("data", (chunk: Buffer) => {
+          raw += chunk.toString();
+        });
+        req.on("end", async () => {
+          const send = (code: number, data: unknown) => {
+            res.statusCode = code;
             res.setHeader("Content-Type", "application/json");
-            res.end(
-              JSON.stringify({ error: "DEEPSEEK_API_KEY not set in .env" }),
-            );
-            return;
+            res.end(JSON.stringify(data));
+          };
+
+          let body: ChatRequest;
+          try {
+            body = raw ? JSON.parse(raw) : { messages: [] };
+          } catch {
+            return send(400, { error: "Invalid JSON body" });
           }
 
-          let body = "";
-          req.on("data", (chunk: Buffer) => {
-            body += chunk.toString();
-          });
-
-          req.on("end", async () => {
-            try {
-              const { messages, ragContext } = JSON.parse(body);
-
-              const OpenAI = (await import("openai")).default;
-              const { SYSTEM_PROMPT } = await import(
-                "./src/constants/systemPrompt"
-              );
-
-              const openai = new OpenAI({ apiKey, baseURL });
-
-              const systemContent = ragContext
-                ? `${SYSTEM_PROMPT}\n\nReference data from the Game Hub:\n${ragContext}`
-                : SYSTEM_PROMPT;
-
-              const response = await openai.chat.completions.create({
-                model: "deepseek-chat",
-                messages: [
-                  { role: "system", content: systemContent },
-                  ...messages,
-                ],
-                temperature: 0.7,
-                max_tokens: 1024,
-              });
-
-              const content = response.choices[0]?.message?.content || "";
-
-              res.setHeader("Content-Type", "application/json");
-              res.end(JSON.stringify({ content }));
-            } catch (error) {
-              const message =
-                error instanceof Error ? error.message : "Unknown error";
-              res.statusCode = 500;
-              res.setHeader("Content-Type", "application/json");
-              res.end(JSON.stringify({ error: message }));
-            }
-          });
-        },
-      );
+          await chatHandler(
+            { method: req.method, body },
+            { status: (code) => ({ json: (data) => send(code, data) }) },
+          );
+        });
+      });
     },
   };
 }
 
 export default defineConfig(({ mode }) => {
+  // The handler reads server-only secrets from process.env, as it does on Vercel.
   const env = loadEnv(mode, process.cwd(), "");
-  const apiKey = env.DEEPSEEK_API_KEY || "";
-  const baseURL = env.DEEPSEEK_BASE_URL || "https://api.deepseek.com/v1";
+  for (const key of ["DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL"]) {
+    if (env[key] && !process.env[key]) process.env[key] = env[key];
+  }
 
   return {
-    plugins: [react(), tsconfigPaths(), apiPlugin(apiKey, baseURL)],
-    resolve: {},
+    plugins: [react(), tsconfigPaths(), apiPlugin()],
   };
 });

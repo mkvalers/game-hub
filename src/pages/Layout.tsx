@@ -1,5 +1,5 @@
-import NavBar from "@/components/layout/NavBar";
-import ChatDrawer from "@/components/chat/ChatDrawer";
+import NavBar from "@/layout/NavBar";
+import ChatDrawer from "@/features/chat/components/ChatDrawer";
 import { Box } from "@chakra-ui/react";
 import { Outlet, ScrollRestoration } from "react-router-dom";
 

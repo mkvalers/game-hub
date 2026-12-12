@@ -1,11 +1,11 @@
-import Aside from "@/components/layout/Aside";
-import GameGrid from "@/components/game/GameGrid";
+import Aside from "@/layout/Aside";
+import GameGrid from "@/features/games/components/GameGrid";
 import { Box, Grid, GridItem, HStack } from "@chakra-ui/react";
-import PlatformSelector from "@/components/platform/PlatformSelector";
-import GameHeading from "@/components/game/GameHeading";
-import GenreSelector from "@/components/genre/GenreSelector";
-import ReturnToTopButton from "@/components/shared/ReturnToTopButton";
-import SortSelector from "@/components/shared/SortSelector";
+import PlatformSelector from "@/features/games/components/PlatformSelector";
+import GameHeading from "@/features/games/components/GameHeading";
+import GenreSelector from "@/features/games/components/GenreSelector";
+import ReturnToTopButton from "@/shared/components/ReturnToTopButton";
+import SortSelector from "@/features/games/components/SortSelector";
 
 const HomePage = () => {
   return (

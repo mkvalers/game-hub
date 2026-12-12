@@ -16,5 +16,22 @@ export default tseslint.config(
       "react-refresh/only-export-components": "warn",
     },
   },
+  {
+    // Inside src/, import across folders with "@/..." and siblings with "./...".
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["../*"],
+              message: 'Use the "@/..." alias for imports outside the current folder.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   { ignores: ["dist/"] }
 );
